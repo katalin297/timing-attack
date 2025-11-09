@@ -13,3 +13,33 @@
 ## How the attack works (intuition)
 A naive verifier often compares byte-by-byte and returns on the first mismatch. If there’s any per-matched-byte delay (intentional or due to micro-architectural effects), **partial correctness takes longer**, leaking how many leading bytes are right. We exploit this to guess the next hex nibble at each position.
 
+
+## Repository layout
+# server.py          # vulnerable Flask endpoint (naive per-byte compare + sleep)
+# attack.py          # attacker: recovers the 64-hex HMAC via timing
+# secure_server.py   # constant-time fix using hmac.compare_digest
+# requirements.txt   # flask, requests
+# results/           # optional
+# README.md
+
+## Requirements & setup
+python -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# Windows (PowerShell):
+# .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+## Run the vulnerable server
+python server.py
+
+## Launch the attack (in a new terminal, keep server running)
+python attack.py
+
+## Test the constant-time fix
+# Stop the vulnerable server (Ctrl-C), then:
+python secure_server.py
+python attack.py
+
+## Optional: results folder
+mkdir -p results
